@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днём Святого Валентина ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Убираем полосы прокрутки */
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Чёрный экран (основной контейнер) */
+        .screen {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background-color: black;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Контейнер для кнопки и начального текста */
+        .consent-container {
+            text-align: center;
+            z-index: 20; /* Чтобы был поверх всего */
+            background-color: rgba(0,0,0,0.8);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .question {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+        }
+
+        .consent-button {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            background: transparent;
+            color: white;
+            border: 2px solid #ff3366;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.5);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .consent-button:hover {
+            background-color: #ff3366;
+            color: black;
+            box-shadow: 0 0 30px #ff3366;
+            transform: scale(1.05);
+        }
+
+        /* Контейнер для маленьких сердечек */
+        .hearts-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Чтобы сердечки не мешали нажимать на кнопку (пока она видна) */
+            z-index: 10;
+        }
+
+        /* Стиль маленького сердечка */
+        .small-heart {
+            position: absolute;
+            color: #ff3366;
+            font-size: 24px; /* Базовый размер, будет меняться через JS для разнообразия */
+            user-select: none;
+            opacity: 0;
+            animation: fadeInHeart 0.5s ease forwards; /* Плавное появление */
+            filter: drop-shadow(0 0 5px rgba(255, 51, 102, 0.8));
+            transform: rotate(0deg);
+            will-change: transform, opacity;
+        }
+
+        @keyframes fadeInHeart {
+            0% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+            100% { opacity: 1; transform: scale(1) rotate(var(--rotation, 0deg)); }
+        }
+
+        /* Стиль большого финального сердца */
+        .big-heart-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 30;
+            background-color: black; /* На всякий случай, если сердечко не покроет весь экран */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1s ease;
+            pointer-events: none;
+        }
+
+        .big-heart-container.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .big-heart {
+            font-size: 30vw; /* Занимает почти всю ширину */
+            line-height: 1;
+            color: #ff3366;
+            filter: drop-shadow(0 0 30px #ff3366) drop-shadow(0 0 60px #ff6699);
+            transform: scale(0.8);
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(0.8); }
+        }
+
+        .caption {
+            font-size: 2.5rem;
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+            text-shadow: 0 0 20px #ff3366, 0 0 40px #ff3366;
+            letter-spacing: 2px;
+            font-weight: lighter;
+            animation: softGlow 2s infinite;
+        }
+
+        @keyframes softGlow {
+            0% { text-shadow: 0 0 20px #ff3366; }
+            50% { text-shadow: 0 0 40px #ff6699, 0 0 60px #ff3366; }
+            100% { text-shadow: 0 0 20px #ff3366; }
+        }
+
+        /* Класс для скрытия начального контейнера */
+        .hidden {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        /* Класс для фона, когда начались сердечки (фон остается черным) */
+        /* Ничего особенного не нужно, фон и так черный */
+    </style>
+</head>
+<body>
+    <div class="screen" id="mainScreen">
+        <!-- Начальный блок с вопросом и кнопкой -->
+        <div class="consent-container" id="consentBlock">
+            <div class="question">💭 Уверена, что хочешь продолжить?</div>
+            <button class="consent-button" id="consentBtn">Да, я готова ❤️</button>
+        </div>
+
+        <!-- Контейнер для маленьких сердечек (изначально пуст) -->
+        <div class="hearts-container" id="heartsContainer"></div>
+
+        <!-- Контейнер для финального большого сердца (изначально скрыт) -->
+        <div class="big-heart-container" id="bigHeartContainer">
+            <div class="big-heart">❤️</div>
+            <div class="caption">С днём святого Валентина, милая!</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Получаем элементы
+            const consentBlock = document.getElementById('consentBlock');
+            const consentBtn = document.getElementById('consentBtn');
+            const heartsContainer = document.getElementById('heartsContainer');
+            const bigHeartContainer = document.getElementById('bigHeartContainer');
+            const mainScreen = document.getElementById('mainScreen');
+
+            // Флаг, чтобы предотвратить повторный запуск анимации
+            let animationStarted = false;
+
+            // Функция для создания маленького сердечка
+            function createSmallHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('small-heart');
+                heart.innerHTML = '❤️'; 
+
+                // Случайный размер от 15px до 40px
+                const size = Math.floor(Math.random() * 25) + 15; // 15..40
+                heart.style.fontSize = size + 'px';
+
+                // Случайная позиция (почти по всему экрану, но не слишком близко к краям для красоты)
+                const posX = Math.random() * 90 + 5; // % от 5 до 95%
+                const posY = Math.random() * 90 + 5; // % от 5 до 95%
+                heart.style.left = posX + '%';
+                heart.style.top = posY + '%';
+
+                // Небольшой случайный поворот
+                const rotation = Math.random() * 40 - 20; // от -20 до 20 градусов
+                heart.style.setProperty('--rotation', rotation + 'deg');
+                // Небольшая задержка анимации для эффекта "россыпи"
+                heart.style.animationDelay = Math.random() * 0.3 + 's';
+
+                heartsContainer.appendChild(heart);
+            }
+
+            // Функция для создания множества сердечек (основной процесс)
+            function startHeartsAnimation() {
+                if (animationStarted) return;
+                animationStarted = true;
+
+                // Скрываем блок с кнопкой
+                consentBlock.classList.add('hidden');
+
+                // Через секунду начинаем создавать сердечки (даем время скрыться кнопке)
+                setTimeout(() => {
+                    // Общее время заполнения = 10 секунд
+                    const duration = 10000; // 10 секунд
+                    const intervalTime = 40; // Создаем сердечки каждые 40 мс (около 25 кадров в секунду)
+                    const totalHearts = 250; // Сколько примерно сердечек создадим (10с / 0.04 = 250)
+
+                    let heartsCreated = 0;
+                    const maxHearts = 300; // Лимит, чтобы не слишком много
+
+                    const intervalId = setInterval(() => {
+                        if (heartsCreated < maxHearts) {
+                            createSmallHeart();
+                            heartsCreated++;
+                        } else {
+                            // Если достигли лимита, все равно продолжаем интервал, но ничего не делаем
+                            // Можно остановить чуть позже, но оставим для ровного счета, лимит не критичен
+                        }
+                    }, intervalTime);
+
+                    // Через 10 секунд (duration) останавливаем создание сердечек и показываем большое
+                    setTimeout(() => {
+                        clearInterval(intervalId); // Останавливаем создание новых сердечек
+
+                        // Плавно удаляем все маленькие сердечки (опционально, можно просто перекрыть большим)
+                        // Но для чистоты эффекта - сделаем их незаметно исчезающими или просто покажем поверх большое сердце.
+                        // Так как большое сердце появляется поверх и закрывает их, можно оставить как есть,
+                        // но лучше добавить небольшую задержку перед показом большого, чтобы мелкие успели "осыпаться"? 
+                        // По условию: "соединяться в одно большое сердечко" - значит, маленькие должны исчезнуть или слиться.
+                        // Мы сделаем так: перед показом большого, маленькие плавно исчезнут, а затем появится большое.
+
+                        // Добавляем класс для исчезновения всех маленьких сердечек
+                        const allSmallHearts = document.querySelectorAll('.small-heart');
+                        allSmallHearts.forEach(heart => {
+                            heart.style.transition = 'opacity 0.8s ease';
+                            heart.style.opacity = '0';
+                        });
+
+                        // Немного ждем, пока исчезнут маленькие сердечки (0.8 сек), затем показываем большое
+                        setTimeout(() => {
+                            // Удаляем маленькие сердечки из DOM (чтобы не накладывались)
+                            heartsContainer.innerHTML = ''; 
+
+                            // Показываем большое сердце с подписью
+                            bigHeartContainer.classList.add('show');
+                        }, 800); // Ждем 0.8 секунды на исчезновение
+
+                    }, duration); // Конец через 10 секунд
+
+                }, 1000); // Задержка 1 секунда после нажатия кнопки
+            }
+
+            // Обработчик клика по кнопке
+            consentBtn.addEventListener('click', function() {
+                startHeartsAnimation();
+            });
+
+            // Небольшая дополнительная защита от случайного запуска с клавиатуры (Enter по кнопке)
+            consentBtn.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    startHeartsAnimation();
+                }
+            });
+
+            // Можно также добавить эффект, если пользователь кликнет уже потом по экрану, но кнопка исчезнет, так что не важно.
+        })();
+    </script>
+</body>
+</html>
